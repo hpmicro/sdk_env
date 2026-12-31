@@ -1,5 +1,8 @@
 # Change Log 
 
+## [1.14.0] - 2026-12-31:
+- update sdk to v1.14.0
+
 ## [1.13.0] - 2026-09-30:
 - update sdk to v1.13.0
 - docs: add hpm5100evk user guide

@@ -25,9 +25,12 @@ build:
         # RTD flattens sphinx to the site root and renames doxygen html/ to api_doc/, so the link must
         # be rewritten to api_doc/index.html here. DO NOT REMOVE: without this rewrite the api_doc page
         # 404s on RTD and no linkcheck CI catches it (Makefile has no linkcheck target).
+        # RTD runs each build.jobs command as /bin/bash -c '<command>' without escaping, so single
+        # quotes in the command break the wrapper and get re-parsed by the outer shell. Use double
+        # quotes only in these commands (readthedocs/readthedocs.org#9397).
         - test -f docs/output/en/html/api_doc.html || { echo "ERROR:en api_doc.html missing before rewrite"; exit 1; }
-        - sed -i 's|\.\./\.\./api_doc/html/index\.html|api_doc/index.html|g' docs/output/en/html/api_doc.html
-        - grep -q 'href="api_doc/index\.html"' docs/output/en/html/api_doc.html || { echo 'ERROR:en api_doc link rewrite failed'; exit 1; }
+        - sed -i "s|\.\./\.\./api_doc/html/index\.html|api_doc/index.html|g" docs/output/en/html/api_doc.html
+        - grep -q "href=\"api_doc/index\.html\"" docs/output/en/html/api_doc.html || { echo "ERROR:en api_doc link rewrite failed"; exit 1; }
         - cp -r docs/output/en/html/* $READTHEDOCS_OUTPUT/html/
         - test -d docs/output/api_doc/html || { echo "api_doc/html missing; output tree:"; ls -R docs/output 2>/dev/null | head -40; exit 1; }
         - cp -r docs/output/api_doc/html $READTHEDOCS_OUTPUT/html/api_doc
